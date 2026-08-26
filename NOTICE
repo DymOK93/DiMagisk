@@ -1,0 +1,88 @@
+================================================================================
+DiMagisk — NOTICE
+================================================================================
+
+DiMagisk
+Copyright (c) 2026 Dmitry Bolshakov
+
+This product is distributed as a bundle. It combines components authored by the
+copyright holder with third-party components redistributed under their own
+licenses. This file summarises the applicable notices; see LICENSE for the terms
+covering the DiMagisk components, and THIRD_PARTY.md for the full inventory of
+third-party components with links to their corresponding source code.
+
+
+--------------------------------------------------------------------------------
+1. DiMagisk components
+--------------------------------------------------------------------------------
+
+The DiMagisk Installer, the DiMagisk modules, and the accompanying scripts and
+documentation are Copyright (c) 2026 Dmitry Bolshakov and are licensed under the
+MIT License (see LICENSE).
+
+"DiMagisk" is the name under which the copyright holder publishes this project.
+The MIT License is a copyright license and grants no rights to use that name, or
+any related marks, to identify, endorse or promote derived or modified works.
+
+
+--------------------------------------------------------------------------------
+2. Third-party components under the GNU General Public License v3
+--------------------------------------------------------------------------------
+
+The following components are licensed under the GNU General Public License,
+version 3, and are NOT covered by the MIT License:
+
+  Magisk
+    Copyright (c) John Wu and contributors
+    Redistributed unmodified.
+
+  Vector (formerly LSPosed)
+    Copyright (c) LSPosed developers, JingMatrix and contributors
+    MODIFIED by Dmitry Bolshakov — see section 3 below.
+
+The full text of the GNU General Public License, version 3, is available at:
+    https://www.gnu.org/licenses/gpl-3.0.txt
+
+In accordance with section 6 of the GPL-3.0, the complete corresponding source
+code for these components is available from the repositories and tags listed in
+THIRD_PARTY.md. If you are unable to obtain it there, the copyright holder of
+DiMagisk will provide it on request via the project's GitHub repository.
+
+
+--------------------------------------------------------------------------------
+3. Modification notice (GPL-3.0 section 5a)
+--------------------------------------------------------------------------------
+
+The build of LSPosed included in DiMagisk is a MODIFIED version of LSPosed as
+published by JingMatrix.
+
+    Upstream:        https://github.com/JingMatrix/LSPosed
+    Upstream version: v1.11.0 (7209)
+    Modified by:      Dmitry Bolshakov
+    Date of change:   2026-08-25
+    Nature of change: installation shell scripts adapted for GWM/Haval head units
+    Complete corresponding source of the modified version:
+                      https://github.com/DymOK93/Vector/releases/tag/v1.11.0-dimagisk.2
+
+The modified version remains licensed under the GNU General Public License,
+version 3. This modified version is not endorsed by, and is not supported by,
+the upstream LSPosed authors. Report issues with it to the DiMagisk project, not
+upstream.
+
+
+--------------------------------------------------------------------------------
+4. Other third-party components
+--------------------------------------------------------------------------------
+
+See THIRD_PARTY.md for the complete inventory, including versions, licenses and
+source links for all components not named above.
+
+
+--------------------------------------------------------------------------------
+5. No warranty
+--------------------------------------------------------------------------------
+
+This software modifies system software on vehicle head units. It is provided
+without warranty of any kind, as set out in LICENSE and in the licenses of the
+third-party components. Use at your own risk.
+================================================================================
