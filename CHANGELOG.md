@@ -1,4 +1,85 @@
 # Changelog
+## Version 0.5.0 Beta (03-10-2026)
+Mitigated a stock firmware issue where the climate status in the status bar shows "Off" and outside temperature "--" after boot.
+Added internet over USB modems (CDC-ECM/CDC-NCM).
+Introduced Widevine DRM L3 for video streaming services.
+Added support for Bluetooth HID devices (volume knobs, keyboards, mice, etc.).
+Improved system time synchronization via T-Box.
+Various fixes and improvements across bundled components.
+
+### Magisk modules
+1. UsbModemAuto v1.20.2 by @DarkAdmin
+   * Introduced support for USB modems with CDC-ECM/CDC-NCM protocol without the zero-CD phase (ZTE MF79U and analogues from Alcatel/TCL)
+   * Added automatic switching of Huawei E3372h, E3531, E5573, and E8372h modems to HiLink mode for internet sharing
+   Warning: RNDIS protocol (modems for Windows and wired tethering from an Android phone) isn't supported
+2. MiscConfig v1.2.0
+   * Increased `/proc/sys/vm/watermark_scale_factor` to 500 at boot time to reduce direct reclaim stalls, which cause CarService startup failures
+   * Lowered it to 100 after boot to improve system responsiveness
+   * Added configurable logcat buffer size: `persist.miscconfig.log_size` (default: `16M`)
+3. Houdini v1.1.0
+   * Removed support for aarch64 executables due to lack of demand
+   * Decreased the number of mounts to reduce competition for namespace_sem in the Linux kernel
+4. WideVineDrm v1.0.0
+   * Added Widevine DRM L3 libraries for displaying DRM-protected content in video streaming services (KION, Okko, Ivi, KinoPoisk, etc.)
+5. SecureTimeConfig v1.1.0
+   * Provisioning the T-Box T4/T5 to run a local NTP server operating under mobile Internet restrictions
+6. TboxGuard v1.0.3
+   * Selective blocking of traffic to T-Box, except for NTP and DNS
+   * Automatic restoration of mobile network and APN settings upon module installation
+   * Added support for time synchronization via the T-Box acting as a local NTP server (T-Box T4/T5) or via mobile Internet (legacy T-Box T4)
+
+### LSPosed modules
+1. GwmUethEthernet v1.15.3 by @DarkAdmin
+   * Added modem USB network status display in the status bar
+   * Blocked the "Device not supported" notification for USB modems
+2. GwmAaHook v1.3.0
+   * Improved wireless Android Auto/CarPlay connection speed and stability after HUT sleep and reboot
+   * Suppressed error dialogs when phone is disconnected due to vehicle shutdown
+   * R8-optimized (without obfuscation) build for reduced APK size and increased performance
+   Warning: after the update, Android Auto/CarPlay devices may need to be re-paired via cable. Simultaneous use of two or more iPhones with wireless CarPlay is still not supported
+3. YandexMapKitHook v1.1.0
+   * Support for Yandex.Navigator v30.x
+4. GwmCorePatch v1.4.4
+   * Limited Wi-Fi network scan interval to 20 seconds
+   * Requests to open Settings from apps now open Android Settings instead of GWM Settings
+   * Added support for invoking AOSP Global Actions (Power Menu) with bugreport item for saving logs to the device
+   * Added time synchronization via a local NTP server on T-Box
+   * Updated the NTP server list for Russian vehicles to vniiftri and ix.ru to ensure operation during mobile Internet restrictions
+   * Disabled captive portal check for T-Box and Wi-Fi networks, while keeping it enabled for USB modems
+5. GwmStatusBarHook v1.3.2
+   * Added support for AOSP Global Actions (Power Menu) UI
+   * Added AOSP reboot spinner animation
+   * Bluetooth indicator in status bar ignores BT HID devices
+6. GwmSettingsHook v1.3.1
+   * Added support for `PAIRING_VARIANT_CONSENT` - pairing by user confirmation without passkey entry
+   * Added support for up to 6 simultaneously connected BT devices, with profile-specific limits: A2DP - 1 (stock), HFP - 2 (stock), HID/GATT - 6
+   * Fixed the "Connected" status display for BT HID devices in both GWM and Android settings
+7. GwmClusterHook v1.2.0
+   * Fixed the display of distances over 999 km from CarPlay guidance
+   * Accelerated startup of processes loading the module
+8. GwmMods v3.9 "Van Canto" by @Semiazas
+   * Redesigned the user interface
+   * Fixed default setting values
+   * Added a toggle to enable/disable wireless AA/CP
+   * Added a power menu trigger from the status bar (enabled by default) and steering wheel buttons (user-configurable)
+   * Added the "GWM Voice Assistant" action for assignment to steering wheel buttons
+   * Forced GwmMods launch via the "Clock" button in Dealer Mode
+9. GwmRadioFmOnly v1.0.1 by @DarkAdmin
+   * Fixed error messages in the tuner application logs
+
+### System App Mods and Overlays
+1. GwmSystemUI v1.3.0
+   * Integrated AOSP Global Actions (Power Menu) UI
+2. BluetoothOverlay v1.0.0
+   * Enabled HidService for BT HID/GATT devices
+
+### Other tweaks
+* Fixed screen turning off when the volume knob is connected
+* Boot image backup includes the slot and firmware version in the filename
+* Changed the recovery partition type code from A003 (Recovery) to 8300 (Linux Filesystem) due to limitations of the legacy sgdisk
+* Automatically granted su access to shell on initial installation
+* Uninstalling via the DiMagisk installer automatically removes the Magisk app (shortcut)
+
 ## Version 0.4.0 Beta (26-08-2026)
 Introduced wireless CarPlay support.
 Enabled multi-window mode: split screen, picture-in-picture, and launching activities on secondary displays.
@@ -50,7 +131,7 @@ Various fixes and improvements across bundled components.
 4. GwmClusterHook v1.1.3
    * Next street name can be shown in uppercase on the HUD for better legibility
       * `persist.gwmclusterhook.hud.next_road_name.uppercase` (default: `false`)
-5. GwmMods v3.3 by @Semiazas
+5. GwmMods v3.3 "Sabaton" by @Semiazas
    * Added interception and remapping of short and long presses on the steering wheel Phone and Voice Assistant buttons, in addition to M
    * Added the stock action as an option for the M button — cycling audio sources
    * Added Back and Recents buttons
