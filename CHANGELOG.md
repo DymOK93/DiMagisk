@@ -1,5 +1,65 @@
 # Changelog
-## Version 0.5.0 Beta (03-10-2026)
+## Version 0.6.0 Beta (06-12-2026)
+Dropped time synchronization via the T-Box local NTP server.
+Introduced VhalExt: extra CAN signals as vendor VHAL properties.
+Fixed DTS profile reset and bass loss after reboot.
+Fixed navigation prompts freezing on the cluster and HUD with Yandex Navigator.
+Added Bluetooth pairing with PIN and passkey entry.
+Various fixes and improvements across bundled components.
+
+### Magisk modules
+1. VhalExt v1.2.0
+   * Publishes CAN signals that the stock vehicle HAL decodes but discards as vendor properties:
+      |Property|Name|Type|Unit|Not available|Change mode|
+      |---------|----------|----------|----------|----------|----------|
+      |`0x21401000`|Fuel level|int32|L|`-1`|on change|
+      |`0x21601000`|Average fuel consumption|float|L/100 km|`-1` (not computed yet: parked or the first ~2 min of a drive)|on change|
+      |`0x21601001`|Instantaneous fuel consumption|float|L/h when stopped, L/100 km from ~3 km/h|`-1`|on change|
+      |`0x21601002`|Longitudinal acceleration (ESP), + forward|float|m/s²|`-100` (ESP data invalid or ignition off)|poll|
+      |`0x21601003`|Lateral acceleration (ESP), + left|float|m/s²|`-100`|poll|
+   * Both fuel consumption values are capped at 29.99, as on the cluster. The instantaneous value doesn't carry its unit: pick it from the vehicle speed (L/h until ~3 km/h, then L/100 km until a full stop)
+   * Haval Chitu and Haval Jolion (China) steering wheel keys are published as stock `HW_KEY_INPUT` events: "*" — keycode `1001`, WeChat — keycode `1002`
+   * Signals are read via `CarVendorExtensionManager` (`get()` and change callbacks, requires `android.car.permission.CAR_VENDOR_EXTENSION`). Harman's `CarVendorAdaptor` delivers change notifications only
+   * Poll properties emit no change events - read them with `get()`
+2. MiscConfig v1.3.0
+   * The log buffer size is now set through `persist.logd.size.main` and `persist.logd.size.system` on module installation instead of `logcat -G` at every boot, and is applied immediately without a reboot
+   * `persist.miscconfig.log_size` (default: `16M`, min: `64K`) is read only on installation: reinstall the module after changing it. Invalid values fall back to the default with a warning
+   * Uninstalling the module restores the stock log buffer sizes
+   * adbd keep-alive retries less often if adbd keeps stopping
+3. SecureTimeConfig v1.2.0
+   * Removed provisioning of the T-Box T4/T5 as a local NTP server
+   * Added a Magisk action for time synchronization diagnostics
+   Remark: T-Boxes that were already provisioned keep running the NTP server, but the HUT no longer queries it.
+4. AvmUnderlay v1.0.1
+   * Removed the grey area (~20–30 cm wide) around the car model in the 360° view; only the red bumper outlines and camera stitching seams remain
+5. AudioTuner v1.4.16 by @DarkAdmin
+   * Fixed the DTS profile resetting and bass loss after reboot
+
+### LSPosed modules
+1. GwmCorePatch v1.6.0
+   * Removed time synchronization via the local NTP server on T-Box: under GNSS spoofing the T-Box served its own GPS time as trusted NTP time, which the HUT's cross-check against GPS couldn't detect
+   * `persist.securetimeconfig.*` properties are no longer used
+   * Public NTP servers are still queried over Wi-Fi, USB modems and the T-Box mobile Internet
+   * Fixed apps' Settings requests being redirected to Android Settings even when the redirect is disabled
+   * Fixed boot hanging on the splash screen when no default launcher is selected and the home app chooser is shown
+   Warning: HUTs without Internet access (T-Box 2024) now set the time only from the instrument cluster clock.
+2. YandexMapKitHook v1.2.0
+   * Fixed navigation prompts on the cluster and HUD freezing when Yandex Navigator recreates its navigation binding
+3. GwmSettingsHook v1.4.1
+   * Added support for `PAIRING_VARIANT_PIN`, `PAIRING_VARIANT_PIN_16_DIGITS` and `PAIRING_VARIANT_PASSKEY` - pairing with devices that require PIN or passkey entry (e.g. ELM327 Bluetooth adapters)
+   * Fixed closing the QuickSettings panel (left side panel) in split screen
+4. GwmMods v4.5 "CarService" by @Semiazas
+   * Enlarged controls, icons, buttons and fonts
+   * Moved steering wheel button interception to CarService
+   * Added Phone, Home and Back actions for the steering wheel buttons
+   * The Phone and Voice Assistant buttons now support short, long and double presses, as the M button already did
+   * Added support for the Haval Chitu "*" and WeChat steering wheel buttons (requires VhalExt v1.1.0 or higher)
+5. GwmSoundUnlock v1.0.9 by @DarkAdmin
+   * Removed the "Driver" DTS profile: the DSP libraries don't fully support it, and it reset to "Center" after reboot
+6. TODCarHmiHook v1.8 by @DarkAdmin
+   * Restored the stock 1000 ms long-press delay for the steering wheel buttons; the shortened 300 ms delay now applies only to the volume buttons
+
+## Version 0.5.0 Beta (06-10-2026)
 Mitigated a stock firmware issue where the climate status in the status bar shows "Off" and outside temperature "--" after boot.
 Added internet over USB modems (CDC-ECM/CDC-NCM).
 Introduced Widevine DRM L3 for video streaming services.
