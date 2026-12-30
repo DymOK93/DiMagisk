@@ -1,4 +1,54 @@
 # Changelog
+## Version 0.7.0 Beta (30-12-2026)
+Introduced EvsRec: a dashcam recording all four 360° cameras to a USB drive.
+Faster app cold starts and boot thanks to an extended zygote class preload list.
+Protected CarService and SystemUI from being killed when the boot stalls (climate "Off"/"--" or a missing status bar until reboot).
+Added a "powered by DiMagisk" boot splash.
+VhalExt: new vehicle properties — engaged gear, cabin and tyre temperatures, brakes, lamps and pedals.
+Various fixes and improvements across bundled components.
+
+### Magisk modules
+1. EvsRec v0.9.1
+   * Dashcam recording from the four 360° (AVM) cameras to a USB drive, without extra hardware
+   * See the [EvsRec documentation](EVSREC_GUIDE.md) for setup, recording layout and limitations
+2. VhalExt v1.4.0
+   * New on-change properties (all global, read only):
+      |Property|Name|Type|Unit / values|Not available|
+      |---------|----------|----------|----------|----------|
+      |`0x21401027`|Engaged gear|int32|1–7, 8 = R, 0 = P or N|`-1`|
+      |`0x21401029`|Instantaneous fuel consumption unit|int32|1 = L/h, 0 = L/100 km|`-1`|
+      |`0x21601004`|Cabin temperature|float|°C|`-100`|
+      |`0x21401018`–`0x2140101B`|Tyre temperature FL, FR, RL, RR|int32|°C|`-100`|
+      |`0x21401006`|Brake pedal switch|int32|1 = pressed|`-1`|
+      |`0x21401026`|Brake force (driver or ESP)|int32|1 = braking|`-1`|
+      |`0x21401007`|ESP switched off by the driver|int32|1 = off|`-1`|
+      |`0x21401028`|Light switch in AUTO|int32|1 = AUTO|`-1`|
+      |`0x2140101D`|High beam|int32|1 = on (also a flash)|`-1`|
+      |`0x2140101F`|Rear fog lamp|int32|1 = on|`-1`|
+      |`0x21401022`|Bonnet|int32|1 = open|`-1`|
+      |`0x2140101C`|Engine warning lamp (MIL)|int32|1 = on|`-1`|
+      |`0x21401023`|Charging warning lamp|int32|1 = on|`-1`|
+      |`0x21601007`|Barometric pressure|float|kPa|`-1`|
+      |`0x21401017`|Gearbox ratio code (raw)|int32|gearbox-specific code; prefer the engaged gear|`-1`|
+   * New poll properties: `0x21601005` accelerator pedal and `0x21601006` throttle (float, %, `-1` when not available; throttle only with the engine running)
+   * `-100` is the sentinel for the temperatures because `-1` is a valid reading
+   * The instantaneous fuel consumption now carries its unit in a separate property, so it no longer has to be derived from the vehicle speed
+   * Before the first CAN frame after boot every property reads `0`: treat a `0` as real once the uptime is past ~20 s
+   * The MIL and charging lamps read `1` with the ignition on and the engine off: this is the lamp self-check, not a fault
+3. BootSplash v1.0.0 (Text)
+   * "powered by DiMagisk" under the HAVAL logo on the boot splash
+   Remark: on 11.55, engaging reverse during the boot splash shows the stock logo after the camera closes, as on a stock HUT.
+4. MiscConfig v1.4.0
+   * Replaced the stock zygote preload list (98 classes) with an extended one (5508 classes): the AOSP 8.1 list adapted to the HUT, plus `android.car` and framework classes used by the HUT apps
+   * Faster app cold starts: up to 30% for launchers and Settings, 5–15% for Yandex apps
+   * `boot_completed` reached ~2 s earlier and with less spread
+
+### LSPosed modules
+1. GwmCorePatch v1.7.0
+   * Extended the process start timeout for processes that are still alive but stalled before attaching, which happens when many processes start at once during boot
+   * Prevents the loss of CarService (climate "Off" and outside temperature "--" in the status bar) and of SystemUI (no status bar or wallpaper until reboot) on slow boots
+   * The timeout is extended in 2.5 s steps by up to `persist.gwmcorepatch.start_timeout.max_extra_ms` (default: `10000`, max: `60000`, `0` disables), read at boot; dead processes are still cleaned up within 2.5 s
+
 ## Version 0.6.0 Beta (06-12-2026)
 Dropped time synchronization via the T-Box local NTP server.
 Introduced VhalExt: extra CAN signals as vendor VHAL properties.
